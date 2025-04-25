@@ -5,7 +5,7 @@ https://leetcode.com/
 
 ---
 
-## _**LetterBoxD**_: 
+## _**Letterboxd**_: 
 https://letterboxd.com/dimuzzo/
 
 ---
