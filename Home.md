@@ -1,6 +1,12 @@
-# Welcome to the testing-project wiki!
+# 📊 Geospatial Performance Analysis
 
-Hi I'm **dimuzzo** and I'm a **CS** student.
-This is a testing project, more specifically I'm testing and studying new libraries and databases (to me) so i can program better and make better projects.
+This document tracks the performance and characteristics of different geospatial software for various data processing tasks. The goal is to provide a clear, side-by-side comparison to inform technology choices.
 
-Feel free to help me if you ever encounter this specific project!
+| _**Data Type**_ | _**Operation Performed**_ | _**Software / Environment**_ | _**Metrics**_ | _**Notes / Qualitative Observations**_ |
+| :--- | :--- | :--- | :--- | :--- |
+| - | - | `PostGIS` | - | ... |
+| - | - | `DuckDB Spatial Extension` | - | ... |
+| - | - | `GeoPandas with PyGEO` | - | ... |
+| - | - | `SQLite (SpatiaLite)` | - | ... |
+| - | - | - | - | ... | 
+| - | - | - | - | ... | 
