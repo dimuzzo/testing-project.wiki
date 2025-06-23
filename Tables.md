@@ -7,7 +7,7 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Extract buildings from `.pbf` and save to `.geoparquet` | `QuackOSM + DuckDB` | `italy-latest.osm.pbf` (Milan Area) | • Execution Time (s): ~349s;<br>• Output Size (MB): 6.97 MB | *Native and fast workflow. The library is written in Rust and handles `MemoryError` gracefully by retrying.* |
+| Extract buildings from `.pbf` and save to `.geoparquet` | `QuackOSM + DuckDB` | `italy-latest.osm.pbf` (Milan Area) | • Execution Time (s): ~349s;<br>• Output Size (MB): 6.97 MB | *Native and fast workflow. The library handles `MemoryError` gracefully by retrying.* |
 | Load `.pbf` into DB and extract buildings | `osm2pgsql + PostGIS` | `italy-latest.osm.pbf` (Milan Area) | • Import Time (s)<br>• Query Time (s)<br>• Disk Space (MB) | *Requires a more complex initial setup (PostGIS installation and import). The subsequent query is very fast.* |
 | Read `.pbf` and build a GeoDataFrame | `PyOsmium + GeoPandas` | `pinerolo.osm.pbf` | • Execution Time (s)<br>• Memory Usage (MB) | *Pure Python approach. Likely does not scale to a national level due to intensive RAM usage.* |
 
