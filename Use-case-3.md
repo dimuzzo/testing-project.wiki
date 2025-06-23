@@ -1,6 +1,6 @@
 # 3️⃣ Complex Spatial Join (Proximity)
 
-* **Goal**: Test join operations on large datasets.
+* **Goal**: To test performance on computationally intensive join operations on large datasets.
 
 * **Example task**: Given the road network and buildings in Rome, count for each main road (`highway = 'primary'`) how many buildings are within 20 meters.
 
