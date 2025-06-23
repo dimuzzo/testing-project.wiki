@@ -1,6 +1,6 @@
 # 1️⃣ Ingesting and Filtering Data from OpenStreetMap
 
-* **Objective**: To measure the efficiency of transforming raw OSM data (`.pbf`) into a queryable and filtered format.
+* **Goal**: To measure the efficiency of transforming raw OSM data (`.pbf`) into a queryable and filtered format.
 
 * **Example task**: "From the file `italy-latest.osm.pbf`, extract all buildings (`building=yes`) within the municipality of Milan and save them in an optimized format."
 
