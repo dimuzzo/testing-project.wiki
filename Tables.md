@@ -1,12 +1,32 @@
-# 📊 Geospatial Performance Analysis
+# 📊 Geospatial Performance Benchmark
 
-This document tracks the performance and characteristics of different geospatial software for various data processing tasks. The goal is to provide a clear, side-by-side comparison to inform technology choices.
+This document tracks the performance and characteristics of different geospatial software stacks for the use cases defined in the project.
 
-| _**Data Type**_ | _**Operation Performed**_ | _**Software / Environment**_ | _**Metrics**_ | _**Notes / Qualitative Observations**_ |
+### Use Case 1: Ingesting and Filtering Data from OpenStreetMap
+**Goal:** To measure the efficiency of transforming raw OSM data (`.pbf`) into a queryable and filtered format.
+
+| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| - | - | `PostGIS` | - | ... |
-| - | - | `DuckDB Spatial Extension` | - | ... |
-| - | - | `GeoPandas with PyGEO` | - | ... |
-| - | - | `SQLite (SpatiaLite)` | - | ... |
-| - | - | - | - | ... | 
-| - | - | - | - | ... | 
+| Extract buildings from `.pbf` and save to `.geoparquet` | `QuackOSM + DuckDB` | `italy-latest.osm.pbf` (Milan Area) | • Execution Time (s)<br>• Output Size (MB) | *Native and fast workflow. The QuackOSM library is written in Rust and optimized for PBFs.* |
+| Load `.pbf` into DB and extract buildings | `osm2pgsql + PostGIS` | `italy-latest.osm.pbf` (Milan Area) | • Import Time (s)<br>• Query Time (s)<br>• Disk Space (MB) | *Requires a more complex initial setup (PostGIS installation and import). The subsequent query is very fast.* |
+| Read `.pbf` and build a GeoDataFrame | `PyOsmium + GeoPandas` | `pinerolo.osm.pbf` | • Execution Time (s)<br>• Memory Usage (MB) | *Pure Python approach. Likely does not scale to a national level due to intensive RAM usage.* |
+
+### Use Case 2: Single Table Analysis (Geometric Properties)
+**Goal:** Evaluate performance on calculations that do not require joins, but operate on geometries.
+
+
+
+| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- |
+| Calculate average area and top 10 largest buildings | `DuckDB Spatial` | `tokyo_buildings.geoparquet` | • Query Time (s) | *Standard SQL syntax. Performance depends on Parquet read speed and the efficiency of the C++ functions.* |
+| Calculate average area and top 10 largest buildings | `PostGIS` | `tokyo_buildings` table | • Query Time (s) | *Very fast. Internal DB statistics can optimize the query.* |
+| Calculate average area and top 10 largest buildings | `GeoPandas` | `tokyo_buildings.geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | *Vectorized in-memory operation with `.area`. Very efficient if the dataset fits into RAM.* |
+
+### Use Case 3: Complex Spatial Join (Proximity)
+**Goal:** To test performance on computationally intensive join operations on large datasets.
+
+| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- |
+| Count buildings within 20m of main roads | `DuckDB Spatial` | `rome_roads.parquet`<br>`rome_buildings.parquet` | • Query Time (s)<br>• Result Correctness | *Low performance is expected here. Note: "The join is slow (O(n*m)) in the absence of spatial indexes".* |
+| Count buildings within 20m of main roads | `PostGIS` | `rome_roads`, `rome_buildings` tables with GiST indexes | • Index Creation Time (s)<br>• Query Time (s) | *Excellent performance is expected here. Note: "The spatial index drastically reduces execution times".* |
+| Count buildings within 20m of main roads | `GeoPandas` | `rome_roads.gpkg`<br>`rome_buildings.gpkg` | • Execution Time (s)<br>• Memory Usage (MB) | *Uses `sjoin_nearest`. Performance is good thanks to internal spatial indexes (based on STRtree).* |
