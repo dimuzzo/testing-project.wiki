@@ -14,13 +14,11 @@ This document tracks the performance and characteristics of different geospatial
 ### Use Case 2: Single Table Analysis (Geometric Properties)
 **Goal:** Evaluate performance on calculations that do not require joins, but operate on geometries.
 
-
-
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Calculate average area and top 10 largest buildings | `DuckDB Spatial` | `tokyo_buildings.geoparquet` | • Query Time (s) | *Standard SQL syntax. Performance depends on Parquet read speed and the efficiency of the C++ functions.* |
-| Calculate average area and top 10 largest buildings | `PostGIS` | `tokyo_buildings` table | • Query Time (s) | *Very fast. Internal DB statistics can optimize the query.* |
-| Calculate average area and top 10 largest buildings | `GeoPandas` | `tokyo_buildings.geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | *Vectorized in-memory operation with `.area`. Very efficient if the dataset fits into RAM.* |
+| Calculate average area and top 10 largest buildings | `DuckDB Spatial` | `milan_buildings_from_italy_pbf.geoparquet` | • **Avg Area Time:** ~0.041s<br>• **Top 10 Time:** ~0.046s | *Extremely fast performance. The query reads only the necessary data columns from the columnar Parquet format, leading to minimal I/O and leveraging DuckDB's vectorized, in-memory engine.* |
+| Calculate average area and top 10 largest buildings | `GeoPandas` | `milan_buildings_from_italy_pbf.geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO  |
+| Calculate average area and top 10 largest buildings | `PostGIS` | `planet_osm_polygon` table (filtered on Milan) | • Query Time (s) | Test TODO |
 
 ### Use Case 3: Complex Spatial Join (Proximity)
 **Goal:** To test performance on computationally intensive join operations on large datasets.
