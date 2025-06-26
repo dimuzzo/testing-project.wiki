@@ -25,6 +25,6 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Count buildings within 20m of main roads | `DuckDB Spatial` | `rome_roads.parquet`<br>`rome_buildings.parquet` | • Query Time (s)<br>• Result Correctness | *Low performance is expected here. Note: "The join is slow (O(n*m)) in the absence of spatial indexes".* |
-| Count buildings within 20m of main roads | `PostGIS` | `rome_roads`, `rome_buildings` tables with GiST indexes | • Index Creation Time (s)<br>• Query Time (s) | *Excellent performance is expected here. Note: "The spatial index drastically reduces execution times".* |
-| Count buildings within 20m of main roads | `GeoPandas` | `rome_roads.gpkg`<br>`rome_buildings.gpkg` | • Execution Time (s)<br>• Memory Usage (MB) | *Uses `sjoin_nearest`. Performance is good thanks to internal spatial indexes (based on STRtree).* |
+| Count buildings within 20m of main roads | `DuckDB Spatial` | `rome_roads.parquet`<br>`rome_buildings.parquet` | • Query Time (s)<br>• Result Correctness | Test TODO |
+| Count buildings within 20m of main roads | `PostGIS` | `rome_roads`, `rome_buildings` tables with GiST indexes | • Index Creation Time (s)<br>• Query Time (s) | Test TODO |
+| Count buildings within 20m of main roads | `GeoPandas` | `rome_roads.gpkg`<br>`rome_buildings.gpkg` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO |
