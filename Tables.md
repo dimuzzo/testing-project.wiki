@@ -16,7 +16,7 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Calculate average area and top 10 largest buildings | `DuckDB Spatial` | `milan_buildings_from_italy_pbf.geoparquet` | • **Avg Area Time:** ~0.041s<br>• **Top 10 Time:** ~0.046s | *Extremely fast performance. The query reads only the necessary data columns from the columnar Parquet format, leading to minimal I/O and leveraging DuckDB's vectorized, in-memory engine.* |
+| Calculate average area and top 10 largest buildings | `DuckDB Spatial` | `milan_buildings_from_italy_pbf.geoparquet` | • **Avg Area Time:** ~0.73s<br>• **Top 10 Time:** ~0.20s | *Extremely fast performance. The query reads only the necessary data columns from the columnar Parquet format, leading to minimal I/O and leveraging DuckDB's vectorized, in-memory engine. The query requires an explicit `ST_Transform` to a metric CRS (e.g., EPSG:32632) to calculate area in square meters. This transformation adds a slight overhead but ensures correct results.* |
 | Calculate average area and top 10 largest buildings | `PostGIS` | `planet_osm_polygon` table (filtered on Milan) | • Query Time (s) | Test TODO |
 | Calculate average area and top 10 largest buildings | `GeoPandas` | `milan_buildings_from_italy_pbf.geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO  |
 
