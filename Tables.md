@@ -8,7 +8,7 @@ This document tracks the performance and characteristics of different geospatial
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
 | Load entire `.pbf` into a database | `osm2pgsql + PostGIS` | `italy-latest.osm.pbf` | • **Import Time:** ~1840s (~31 min)<br>• **Disk Space:** 19 GB | *Represents the high upfront cost to create a fully indexed, queryable database. Ideal for many subsequent, fast queries.*|
-| Extract a regional `.pbf` from a national `.pbf` | `osmium-tool` | `italy-latest.osm.pbf -> lombardy.geojson -> lombardy-latest.osm.pbf` | • **Execution Time:** TODO | *Represents the cost of creating a smaller, more manageable file for file-based workflows. A pre-processing step for tools like PyOsmium.* |
+| Extract a regional `.pbf` from a national `.pbf` | `osmium-tool` | `italy-latest.osm.pbf -> lombardy.geojson -> lombardy-latest.osm.pbf` | • **Execution Time:** ~21s | *Represents the cost of creating a smaller, more manageable file for file-based workflows. A pre-processing step for tools like PyOsmium.* |
 
 *(Note: For file-based tools like QuackOSM, the "ingestion" and "filtering" steps happen simultaneously and their performance is measured in Use Case 2).*
 
