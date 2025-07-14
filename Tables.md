@@ -2,8 +2,8 @@
 
 This document tracks the performance and characteristics of different geospatial software stacks for the use cases defined in the project.
 
-### Use Case 1: Raw Data Ingestion
-**Goal:** To measure the one-time cost of preparing raw OSM data (`.pbf`) for analysis, either by loading it into a database or by creating a smaller subset.
+### Use Case 1: Data Ingestion
+**Goal:** To measure the one-time cost of preparing OSM data (`.pbf`) for analysis, either by loading it into a database or by creating a smaller subset.
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
@@ -30,9 +30,9 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Calculate average area and top 10 largest buildings | `DuckDB Spatial` | `milan_buildings_...geoparquet` | • **Avg Area Time:** ~0.73s<br>• **Top 10 Time:** ~0.20s | *Excellent performance. Requires explicit `ST_Transform` to a metric CRS (e.g., EPSG:32632) for correct area calculations.* |
-| Calculate average area and top 10 largest buildings | `GeoPandas` | `milan_buildings_...geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO |
-| Calculate average area and top 10 largest buildings | `PostGIS` | `planet_osm_polygon` table (filtered on Milan) | • Query Time (s) | Test TODO |
+| 10 different geometric analysis operations | `DuckDB Spatial` | `milan_buildings_...geoparquet` | • **Execution Times:** Ranged from **~0.03s** to **~2.4s** | *Excellent performance overall. Operations requiring transformation and aggregation on all geometries (e.g., Average Area, Total Buffered Area) are the most expensive (~2s). Simpler filters or calculations are significantly faster (<0.2s). The query optimizer also intelligently skips unnecessary calculations (e.g., Simplify), resulting in near-instant times.* |
+| 10 different geometric analysis operations | `GeoPandas` | `milan_buildings_...geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO |
+| 10 different geometric analysis operations | `PostGIS` | `planet_osm_polygon` table (filtered on Milan) | • Query Time (s) | Test TODO |
 
 <br>
 
