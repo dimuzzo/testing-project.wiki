@@ -19,7 +19,7 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Extract buildings from `.pbf` and save to `.geoparquet` | `QuackOSM` | `italy-latest.osm.pbf` (filtered on Milan) | • **Execution Time:** ~349s<br>• **Output Size:** 6.97 MB | *Self-contained workflow. Handles MemoryErrors gracefully. Final building count for Milan: **62,133**.* |
+| Extract buildings from `.pbf` and save to `.geoparquet` | `DuckDB + QuackOSM` | `italy-latest.osm.pbf` (filtered on Milan) | • **Execution Time:** ~349s<br>• **Output Size:** 6.97 MB | *Self-contained workflow. Handles MemoryErrors gracefully. Final building count for Milan: **62,133**.* |
 | Extract buildings from DB | `PostGIS` | `planet_osm_polygon` table (query on Milan) | • **Query Time:** ~0.4s | *Extremely fast due to pre-existing spatial indexes created during the Use Case 1 ingestion phase. Final building count for Milan: **62,127**.*|
 | Read `.pbf`, build GeoDataFrame, and filter by area | `PyOsmium + GeoPandas` | `lombardy-latest.osm.pbf` (filtered on Milan) | • **Execution Time:** ~316s<br>• **Memory Usage:** Very High | *Pure Python approach. Final building count for Milan: **62,015**. The result is now consistent after implementing an advanced handler that processes complex `relations` (multipolygons).* |
 
@@ -30,9 +30,9 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| 10 different geometric analysis operations | `DuckDB Spatial` | `milan_buildings_...geoparquet` | • **Execution Times:** Ranged from **~0.03s** to **~2.4s** | *Excellent performance overall. Operations requiring transformation and aggregation on all geometries (e.g., Average Area, Total Buffered Area) are the most expensive (~2s). Simpler filters or calculations are significantly faster (<0.2s). The query optimizer also intelligently skips unnecessary calculations (e.g., Simplify), resulting in near-instant times.* |
-| 10 different geometric analysis operations | `GeoPandas` | `milan_buildings_...geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO |
+| 10 different geometric analysis operations | `DuckDB Spatial` | `milan_buildings_...geoparquet` | • **Execution Times:** Ranged from ~0.03s to ~2.4s | *Excellent performance overall. Operations requiring transformation and aggregation on all geometries (e.g., Average Area, Total Buffered Area) are the most expensive (~2s). Simpler filters or calculations are significantly faster (<0.2s). The query optimizer also intelligently skips unnecessary calculations (e.g., Simplify), resulting in near-instant times.* |
 | 10 different geometric analysis operations | `PostGIS` | `planet_osm_polygon` table (filtered on Milan) | • Query Time (s) | Test TODO |
+| 10 different geometric analysis operations | `GeoPandas` | `milan_buildings_...geoparquet` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO |
 
 <br>
 
@@ -52,21 +52,21 @@ This document tracks the performance and characteristics of different geospatial
 This section will track the performance of the core technologies on standard geospatial data formats, without the complexity of OSM-specific parsing libraries.
 
 ### Pure Vector Data (Shapefile)
-**Goal:** To measure ingestion and filtering performance on a standard Shapefile dataset (e.g., ISTAT Italian Municipalities).
+**Goal:** To measure ingestion and filtering performance on a standard Shapefile dataset.
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • Execution Time (s) | Test TODO |
-| Ingestion | `DuckDB Spatial` | `Com01012025_WGS84.shp` | • Execution Time (s) | Test TODO |
-| Ingestion | `PostGIS + shp2pgsql` | `Com01012025_WGS84.shp` | • Execution Time (s) | Test TODO |
-| Filtering | `GeoPandas` | In-memory GeoDataFrame | • Execution Time (s) | Test TODO |
-| Filtering | `DuckDB Spatial` | In-memory Table | • Execution Time (s) | Test TODO |
-| Filtering | `PostGIS` | Database Table | • Execution Time (s) | Test TODO |
+| Ingestion | `DuckDB Spatial` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.472s | *Excellent performance using `ST_Read` to load the data into an in-memory table.* |
+| Ingestion | `PostGIS + shp2pgsql` | `Com01012025_WGS84.shp` | • **Execution Time:** ~21s | *Significantly slower than file-based methods due to the overhead of creating a database table, indexes, and writing to disk.* |
+| Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.486s | *Very fast loading of the entire Shapefile into an in-memory GeoDataFrame.* |
+| Filtering | `DuckDB Spatial` | In-memory Table | • **Execution Time:** ~0.013s | *Very fast, but slightly slower than the pure in-memory Pandas filter.* |
+| Filtering | `PostGIS` | Database Table | • **Execution Time:** ~0.101s | *Fast, but the slowest of the three due to the client-server communication overhead for a simple query.* |
+| Filtering | `GeoPandas` | In-memory GeoDataFrame | • **Execution Time:** ~0.001s | *Extremely fast. Filtering an in-memory DataFrame by an attribute is a highly optimized operation.* |
 
 <br>
 
 ### Raster Data (GeoTIFF)
-**Goal:** To measure ingestion and analysis performance on a standard raster dataset (e.g., a Digital Elevation Model - DEM).
+**Goal:** To measure ingestion and analysis performance on a standard raster dataset.
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
