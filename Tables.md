@@ -44,3 +44,33 @@ This document tracks the performance and characteristics of different geospatial
 | Count buildings within 20m of main roads | `DuckDB Spatial` | `rome_roads.parquet`<br>`rome_buildings.parquet` | • Query Time (s)<br>• Result Correctness | Test TODO |
 | Count buildings within 20m of main roads | `PostGIS` | `rome_roads`, `rome_buildings` tables with GiST indexes | • Index Creation Time (s)<br>• Query Time (s) | Test TODO |
 | Count buildings within 20m of main roads | `GeoPandas` | `rome_roads.gpkg`<br>`rome_buildings.gpkg` | • Execution Time (s)<br>• Memory Usage (MB) | Test TODO |
+
+<br>
+
+## Appendix: Benchmarks on NON-OSM Data Formats
+
+This section will track the performance of the core technologies on standard geospatial data formats, without the complexity of OSM-specific parsing libraries.
+
+### Pure Vector Data (Shapefile)
+**Goal:** To measure ingestion and filtering performance on a standard Shapefile dataset (e.g., ISTAT Italian Municipalities).
+
+| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- |
+| Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • Execution Time (s) | Test TODO |
+| Ingestion | `DuckDB Spatial` | `Com01012025_WGS84.shp` | • Execution Time (s) | Test TODO |
+| Ingestion | `PostGIS + shp2pgsql` | `Com01012025_WGS84.shp` | • Execution Time (s) | Test TODO |
+| Filtering | `GeoPandas` | In-memory GeoDataFrame | • Execution Time (s) | Test TODO |
+| Filtering | `DuckDB Spatial` | In-memory Table | • Execution Time (s) | Test TODO |
+| Filtering | `PostGIS` | Database Table | • Execution Time (s) | Test TODO |
+
+<br>
+
+### Raster Data (GeoTIFF)
+**Goal:** To measure ingestion and analysis performance on a standard raster dataset (e.g., a Digital Elevation Model - DEM).
+
+| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- |
+| Ingestion (Open file) | `rasterio` | `DEM.tif` | • Execution Time (s) | Test TODO |
+| Ingestion (Load into DB) | `PostGIS + raster2pgsql` | `DEM.tif` | • Execution Time (s) | Test TODO |
+| Zonal Statistics | `Python Stack (rasterstats)` | Vector Zones + Raster | • Execution Time (s) | Test TODO |
+| Zonal Statistics | `PostGIS` | Vector Zones + Raster Table | • Query Time (s) | Test TODO |
