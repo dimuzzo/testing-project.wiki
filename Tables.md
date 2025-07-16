@@ -56,12 +56,12 @@ This section will track the performance of the core technologies on standard geo
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Ingestion | `DuckDB Spatial` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.472s | *Excellent performance using `ST_Read` to load the data into an in-memory table.* |
+| Ingestion | `DuckDB Spatial` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.399s | *Excellent performance using `ST_Read` to load the data into an in-memory table.* |
 | Ingestion | `PostGIS + shp2pgsql` | `Com01012025_WGS84.shp` | • **Execution Time:** ~21s | *Significantly slower than file-based methods due to the overhead of creating a database table, indexes, and writing to disk.* |
-| Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.486s | *Very fast loading of the entire Shapefile into an in-memory GeoDataFrame.* |
-| Filtering | `DuckDB Spatial` | In-memory Table | • **Execution Time:** ~0.013s | *Very fast, but slightly slower than the pure in-memory Pandas filter.* |
-| Filtering | `PostGIS` | Database Table | • **Execution Time:** ~0.101s | *Fast, but the slowest of the three due to the client-server communication overhead for a simple query.* |
-| Filtering | `GeoPandas` | In-memory GeoDataFrame | • **Execution Time:** ~0.001s | *Extremely fast. Filtering an in-memory DataFrame by an attribute is a highly optimized operation.* |
+| Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.462s | *Very fast loading of the entire Shapefile into an in-memory GeoDataFrame.* |
+| Filtering | `DuckDB Spatial` | In-memory Table | • **Execution Time:** ~0.027s<br>• **Output Size:** 12.57 MB | *Very fast, but slightly slower than the pure in-memory Pandas filter.* |
+| Filtering | `PostGIS` | Database Table | • **Execution Time:** ~0.099s | *Fast, but the slowest of the three due to the client-server communication overhead for a simple query.* |
+| Filtering | `GeoPandas` | In-memory GeoDataFrame | • **Execution Time:** ~0.001s<br>• **Output Size:** 12.58 MB | *Extremely fast. Filtering an in-memory DataFrame by an attribute is a highly optimized operation.* |
 
 <br>
 
