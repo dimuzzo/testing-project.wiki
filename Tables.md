@@ -60,7 +60,7 @@ This section will track the performance of the core technologies on standard geo
 | Ingestion | `PostGIS + shp2pgsql` | `Com01012025_WGS84.shp` | • **Execution Time:** ~21s | *Significantly slower than file-based methods due to the overhead of creating a database table, indexes, and writing to disk.* |
 | Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.462s | *Very fast loading of the entire Shapefile into an in-memory GeoDataFrame.* |
 | Filtering | `DuckDB Spatial` | In-memory Table | • **Execution Time:** ~0.027s<br>• **Output Size:** 12.57 MB | *Very fast, but slightly slower than the pure in-memory Pandas filter.* |
-| Filtering | `PostGIS` | Database Table | • **Execution Time:** ~0.099s | *Fast, but the slowest of the three due to the client-server communication overhead for a simple query.* |
+| Filtering | `PostGIS` | `comuni_istat` table | • **Execution Time:** ~0.099s | *Fast, but the slowest of the three due to the client-server communication overhead for a simple query.* |
 | Filtering | `GeoPandas` | In-memory GeoDataFrame | • **Execution Time:** ~0.001s<br>• **Output Size:** 12.58 MB | *Extremely fast. Filtering an in-memory DataFrame by an attribute is a highly optimized operation.* |
 
 <br>
@@ -70,7 +70,11 @@ This section will track the performance of the core technologies on standard geo
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Ingestion (Open file) | `rasterio` | `DEM.tif` | • Execution Time (s) | Test TODO |
-| Ingestion (Load into DB) | `PostGIS + raster2pgsql` | `DEM.tif` | • Execution Time (s) | Test TODO |
-| Zonal Statistics | `Python Stack (rasterstats)` | Vector Zones + Raster | • Execution Time (s) | Test TODO |
-| Zonal Statistics | `PostGIS` | Vector Zones + Raster Table | • Query Time (s) | Test TODO |
+| Ingestion | `PostGIS + raster2pgsql` | `w49540_s10.tif` | • **Execution Time:** ~11s | *Full ingestion time using the `raster2pgsql` command. Includes table creation, data loading, and building a spatial index.* |
+| Ingestion | `rasterio (Pure Python)` | `w49540_s10.tif` | • **Execution Time:** ~0.066s | *Measures time to open the file handle and read metadata. Very fast as it doesn't load pixel data into memory.* |
+| Filtering | `PostGIS + raster2pgsql` | `dem_table` table | • **Execution Time:** ~0.160s | *Measures the execution time of an ST_Clip query on a pre-loaded raster table. Assumes data is already in the database.* |
+| Filtering | `rasterio (Pure Python)` | `w49540_s10.tif` | • **Execution Time:** ~0.138s | *Measures time to clip the raster using a GeoDataFrame as a mask. Requires CRS alignment before the operation.* |
+| Zonal Statistics | `Python Stack (rasterstats)` | Vector Zones + Raster | • **Execution Time:** | Test TODO |
+| Zonal Statistics | `PostGIS` | Vector Zones + Raster Table | • **QueryTime:** | Test TODO |
+
+*(Note: DuckDB needs to be explored more to understand how to manage raster data).*
