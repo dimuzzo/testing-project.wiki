@@ -70,10 +70,12 @@ This section will track the performance of the core technologies on standard geo
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Ingestion | `PostGIS + raster2pgsql` | `w49540_s10.tif` | • **Execution Time:** ~11s | *Full ingestion time using the `raster2pgsql` command. Includes table creation, data loading, and building a spatial index.* |
-| Ingestion | `rasterio (Pure Python)` | `w49540_s10.tif` | • **Execution Time:** ~0.066s | *Measures time to open the file handle and read metadata. Very fast as it doesn't load pixel data into memory.* |
-| Filtering | `PostGIS + raster2pgsql` | `dem_table` table | • **Execution Time:** ~0.160s | *Measures the execution time of an ST_Clip query on a pre-loaded raster table. Assumes data is already in the database.* |
-| Filtering | `rasterio (Pure Python)` | `w49540_s10.tif` | • **Execution Time:** ~0.138s | *Measures time to clip the raster using a GeoDataFrame as a mask. Requires CRS alignment before the operation.* |
+| Ingestion | `DuckDB Spatial` | `w49540_s10.tif` | • **Execution Time:** N/A | *DuckDB does not currently offer native, direct support for reading GeoTIFF files. This capability is planned for future releases. The benchmark for this technology is therefore skipped.* |
+| Ingestion | `PostGIS + raster2pgsql` | `w49540_s10.tif` | • **Execution Time:** ~11.1s | *Represents the full one-time cost of using the `raster2pgsql` CLI tool to create a table, load pixel data, and build spatial indexes. This makes the data ready for fast server-side queries.* |
+| Ingestion | `rasterio (Pure Python)` | `w49540_s10.tif` | • **Execution Time:** ~0.066s | *Extremely fast operation that only reads file metadata (CRS, bounds, dimensions) and opens a file handle, without loading the actual pixel data into memory.* |
+| Filtering | `DuckDB Spatial` | `w49540_s10.tif` | • **Execution Time:** N/A | *Skipped for the same reason as ingestion. Without native raster support, server-side raster clipping is not possible.* |
+| Filtering | `PostGIS` | `dem_table` table | • **Execution Time:** ~0.160s | *Measures the server-side query time using `ST_Clip` on a pre-loaded and indexed raster table. The performance benefits from data locality within the database.* |
+| Filtering | `rasterio (Pure Python)` | `w49540_s10.tif` | • **Execution Time:** ~0.138s | *Measures the time for the client-side `rasterio.mask.mask` function. Performance is excellent and comparable to `PostGIS`, but requires loading the necessary data chunks into memory.* |
 | Zonal Statistics | `Python Stack (rasterstats)` | Vector Zones + Raster | • **Execution Time:** | Test TODO |
 | Zonal Statistics | `PostGIS` | Vector Zones + Raster Table | • **QueryTime:** | Test TODO |
 
