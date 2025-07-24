@@ -7,7 +7,7 @@ This document tracks the performance and characteristics of different geospatial
 
 | Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- |
-| Load entire `.pbf` into a database | `osm2pgsql + PostGIS` | `italy-latest.osm.pbf` | • **Import Time:** ~1840s (~31 min)<br>• **Disk Space:** 19 GB | *Represents the high upfront cost to create a fully indexed, queryable database. Ideal for many subsequent, fast queries.*|
+| Load entire `.pbf` into a database | `PostGIS + osm2pgsql` | `italy-latest.osm.pbf` | • **Import Time:** ~1840s (~31 min)<br>• **Disk Space:** 19 GB | *Represents the high upfront cost to create a fully indexed, queryable database. Ideal for many subsequent, fast queries.*|
 | Extract a regional `.pbf` from a national `.pbf` | `osmium-tool` | `italy-latest.osm.pbf` | • **Execution Time:** ~21s | *Represents the cost of creating a smaller, more manageable file for file-based workflows. A pre-processing step for tools like PyOsmium.* |
 
 *(Note: For file-based tools like QuackOSM, the "ingestion" and "filtering" steps happen simultaneously and their performance is measured in Use Case 2).*
@@ -55,16 +55,30 @@ This document tracks the performance and characteristics of different geospatial
 This section will track the performance of the core technologies on standard geospatial data formats, without the complexity of OSM-specific parsing libraries.
 
 ### Pure Vector Data (Shapefile)
-**Goal:** To measure ingestion and filtering performance on a standard Shapefile dataset.
+**Goal:** To measure ingestion and filtering performance on a standard Shapefile dataset, analyzing the impact of system caches.
 
-| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
-| :--- | :--- | :--- | :--- | :--- |
-| Ingestion | `DuckDB Spatial` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.399s | *Excellent performance using `ST_Read` to load the data into an in-memory table.* |
-| Ingestion | `PostGIS + shp2pgsql` | `Com01012025_WGS84.shp` | • **Execution Time:** ~21s | *Significantly slower than file-based methods due to the overhead of creating a database table, indexes, and writing to disk.* |
-| Ingestion | `GeoPandas` | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.462s | *Very fast loading of the entire Shapefile into an in-memory GeoDataFrame.* |
-| Filtering | `DuckDB Spatial` | In-memory table | • **Execution Time:** ~0.027s<br>• **Output Size:** 12.57 MB | *Very fast, but slightly slower than the pure in-memory Pandas filter.* |
-| Filtering | `PostGIS` | `comuni_istat` table | • **Execution Time:** ~0.099s | *Fast, but the slowest of the three due to the client-server communication overhead for a simple query.* |
-| Filtering | `GeoPandas` | In-memory GeoDataFrame | • **Execution Time:** ~0.001s<br>• **Output Size:** 12.58 MB | *Extremely fast. Filtering an in-memory DataFrame by an attribute is a highly optimized operation.* |
+#### Use Case 1: Ingestion
+
+| Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Read Shapefile using ST_Read | `DuckDB Spatial` | Cold Start | `Com01012025_WGS84.shp`| • **Execution Time:** ~0.44s | *Found 7896 features. Very fast initial read from disk.* |
+| Read Shapefile using ST_Read | `DuckDB Spatial` | Hot Cache Avg. | `Com01012025_WGS84.shp`| • **Execution Time:** ~0.33s <br> • **Runs:** 99 | *The OS file cache provides a noticeable, but smaller (~1.3x), speedup.* |
+| Load Shapefile into database | `PostGIS + shp2pgsql` | / | `Com01012025_WGS84.shp`| • **Execution Time:** ~21s | *Represents the one-time cost of manual ingestion via CLI. Significantly slower due to DB overhead.* |
+| Read Shapefile into GeoDataFrame | `GeoPandas` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.83s | *Found 7896 features. Performance reflects reading the file from disk.* |
+| Read Shapefile into GeoDataFrame | `GeoPandas` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.34s <br> • **Runs:** 99 | *The ~2.4x speedup is due to the OS file cache.* |
+
+<br>
+
+#### Use Case 2: Filtering
+
+| Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Filter table by attribute | `DuckDB Spatial` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.020s <br> • **Output:** 12.57 MB | *Filtered to 1180 features. Very fast in-memory query.* |
+| Filter table by attribute | `DuckDB Spatial` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.019s <br> • **Runs:** 99 | *CPU-bound, with minimal difference between cold and hot runs.* |
+| Filter table by attribute | `PostGIS` | Cold Start | `comuni_istat` table | • **Execution Time:** ~0.22s | *Found 1180 features. Represents a query where data is read from disk into the DB cache.* |
+| Filter table by attribute | `PostGIS` | Hot Cache Avg. | `comuni_istat` table | • **Execution Time:** ~0.075s <br> • **Runs:** 99 | *The ~2.9x speedup is due to PostgreSQL's internal caching mechanism.* |
+| Filter GeoDataFrame by attribute | `GeoPandas` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.0010s <br> • **Output:** 12.58 MB | *Filtered to 1180 features. In-memory operation is extremely fast.* |
+| Filter GeoDataFrame by attribute | `GeoPandas` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.0009s <br> • **Runs:** 99 | *Negligible difference from cold start, confirming the operation is CPU-bound.* |
 
 <br>
 
