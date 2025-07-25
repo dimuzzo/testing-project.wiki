@@ -61,11 +61,11 @@ This section will track the performance of the core technologies on standard geo
 
 | Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Read Shapefile using ST_Read | `DuckDB Spatial` | Cold Start | `Com01012025_WGS84.shp`| • **Execution Time:** ~0.44s | *Found 7896 features. Very fast initial read from disk.* |
-| Read Shapefile using ST_Read | `DuckDB Spatial` | Hot Cache Avg. | `Com01012025_WGS84.shp`| • **Execution Time:** ~0.33s <br> • **Runs:** 99 | *The OS file cache provides a noticeable, but smaller (~1.3x), speedup.* |
-| Load Shapefile into database | `PostGIS + shp2pgsql` | / | `Com01012025_WGS84.shp`| • **Execution Time:** ~21s | *Represents the one-time cost of manual ingestion via CLI. Significantly slower due to DB overhead.* |
-| Read Shapefile into GeoDataFrame | `GeoPandas` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.83s | *Found 7896 features. Performance reflects reading the file from disk.* |
-| Read Shapefile into GeoDataFrame | `GeoPandas` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.34s <br> • **Runs:** 99 | *The ~2.4x speedup is due to the OS file cache.* |
+| Read Shapefile using ST_Read | `DuckDB Spatial` | Cold Start | `Com01012025_WGS84.shp`| • **Execution Time:** ~0.44s | *Found Execution **7896 features**. Very fast initial read from disk.* |
+| Read Shapefile using ST_Read | `DuckDB Spatial` | Hot Cache Avg. | `Com01012025_WGS84.shp`| • **Execution Time:** ~0.33s <br> • **Runs:** 99 | *The OS file cache provides a noticeable, but smaller (**~1.3x**), speedup.* |
+| Load Shapefile into database | `PostGIS + shp2pgsql` | // | `Com01012025_WGS84.shp`| • **Execution Time:** ~21s | *Represents the one-time cost of manual ingestion via CLI. Significantly slower due to database overhead.* |
+| Read Shapefile into GeoDataFrame | `GeoPandas` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.83s | *Found **7896 features**. Performance reflects reading the file from disk.* |
+| Read Shapefile into GeoDataFrame | `GeoPandas` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.34s <br> • **Runs:** 99 | *The **~2.4x speedup** is due to the OS file cache.* |
 
 <br>
 
@@ -73,23 +73,35 @@ This section will track the performance of the core technologies on standard geo
 
 | Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Filter table by attribute | `DuckDB Spatial` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.020s <br> • **Output:** 12.57 MB | *Filtered to 1180 features. Very fast in-memory query.* |
-| Filter table by attribute | `DuckDB Spatial` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.019s <br> • **Runs:** 99 | *CPU-bound, with minimal difference between cold and hot runs.* |
-| Filter table by attribute | `PostGIS` | Cold Start | `comuni_istat` table | • **Execution Time:** ~0.22s | *Found 1180 features. Represents a query where data is read from disk into the DB cache.* |
-| Filter table by attribute | `PostGIS` | Hot Cache Avg. | `comuni_istat` table | • **Execution Time:** ~0.075s <br> • **Runs:** 99 | *The ~2.9x speedup is due to PostgreSQL's internal caching mechanism.* |
-| Filter GeoDataFrame by attribute | `GeoPandas` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.0010s <br> • **Output:** 12.58 MB | *Filtered to 1180 features. In-memory operation is extremely fast.* |
-| Filter GeoDataFrame by attribute | `GeoPandas` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.0009s <br> • **Runs:** 99 | *Negligible difference from cold start, confirming the operation is CPU-bound.* |
+| Filter table by attribute | `DuckDB Spatial` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.020s <br> • **Output:** 12.57 MB | *Filtered to **1180 features**. Very fast in-memory query.* |
+| Filter table by attribute | `DuckDB Spatial` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.019s <br> • **Runs:** 99 | ***CPU-bound**, with minimal difference between cold and hot runs.* |
+| Filter table by attribute | `PostGIS` | Cold Start | `comuni_istat` table | • **Execution Time:** ~0.22s | *Found **1180 features**. Represents a query where data is read from disk into the database cache.* |
+| Filter table by attribute | `PostGIS` | Hot Cache Avg. | `comuni_istat` table | • **Execution Time:** ~0.075s <br> • **Runs:** 99 | *The **~2.9x speedup** is due to PostgreSQL's internal caching mechanism.* |
+| Filter GeoDataFrame by attribute | `GeoPandas` | Cold Start | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.0010s <br> • **Output:** 12.58 MB | *Filtered to **1180 features**. In-memory operation is extremely fast.* |
+| Filter GeoDataFrame by attribute | `GeoPandas` | Hot Cache Avg. | `Com01012025_WGS84.shp` | • **Execution Time:** ~0.0009s <br> • **Runs:** 99 | *Negligible difference from cold start, confirming the operation is **CPU-bound**.* |
 
 <br>
 
 ### Raster Data (GeoTIFF)
-**Goal:** To measure ingestion and analysis performance on a standard raster dataset.
+**Goal:** To measure ingestion and filtering performance on a large-scale raster dataset (GHS-POP), analyzing the impact of system caches and comparing file-based vs database approaches.
 
-| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
-| :--- | :--- | :--- | :--- | :--- |
-| Ingestion | `DuckDB Spatial` | `w49540_s10.tif` | • **Execution Time:** N/A | *DuckDB does not currently offer native, direct support for reading GeoTIFF files. The benchmark for this technology is therefore skipped.* |
-| Ingestion | `PostGIS + raster2pgsql` | `w49540_s10.tif` | • **Execution Time:** ~11.1s | *Represents the full one-time cost of using the `raster2pgsql` CLI tool to create a table, load pixel data, and build spatial indexes.* |
-| Ingestion | `Python (Rasterio)` | `w49540_s10.tif` | • **Execution Time:** ~0.066s | *Extremely fast operation that only reads file metadata (CRS, bounds, dimensions), without loading the actual pixel data into memory.* |
-| Filtering | `DuckDB Spatial` | `w49540_s10.tif` | • **Execution Time:** N/A | *Skipped for the same reason as ingestion.* |
-| Filtering | `PostGIS` | `dem_table` table | • **Execution Time:** ~0.160s | *Measures the server-side query time using `ST_Clip` on a pre-loaded raster table.* |
-| Filtering | `Python (Rasterio)` | `w49540_s10.tif` | • **Execution Time:** ~0.138s | *Measures the time for the client-side `rasterio.mask.mask` function. Performance is excellent and comparable to `PostGIS`.* |
+#### Use Case 1: Ingestion
+
+| Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Open GeoTIFF file | `DuckDB Spatial` | N/A | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** N/A | *Technology does not support native raster operations.* |
+| Load Raster into database | `PostGIS + raster2pgsql` | // | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~370s (~6.2 min) | *One-time cost for manual ingestion via CLI. Includes table creation, tiling, and indexing of the entire Italy raster.* |
+| Open GeoTIFF file | `Python (rioxarray)` | Cold Start | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~0.15s | *Measures the time to read file metadata from disk.* |
+| Open GeoTIFF file | `Python (rioxarray)` | Hot Cache Avg. | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~0.03s <br> • **Runs:** 99 | *The **~5.7x speedup** is due to the OS file caching of the file headers.* |
+
+<br>
+
+#### Use Case 2: Filtering
+
+| Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Clip raster to Milan | `DuckDB Spatial` | N/A | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** N/A | *Technology does not support native raster operations.* |
+| Clip raster to Milan | `PostGIS` | Cold Start | `ghs_population` table| • **Execution Time:** ~8.12s | *Found **1,256,044** people. The query is computationally expensive.* |
+| Clip raster to Milan | `PostGIS` | Hot Cache Avg. | `ghs_population` table| • **Execution Time:** ~7.40s <br> • **Runs:** 99 | *The minimal speedup confirms the operation is **CPU-bound** (raster processing) rather than I/O-bound.* |
+| Clip raster to Milan | `Python (rioxarray)`| Cold Start | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~7.57s <br> • **Output:** 0.08 MB | *Found **1,256,044** people. Performance is highly competitive with PostGIS.* |
+| Clip raster to Milan | `Python (rioxarray)`| Hot Cache Avg. | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~7.91s <br> • **Runs:** 99 | *Performance is nearly identical to the cold start, definitively proving the operation is **CPU-bound**.* |
