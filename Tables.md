@@ -158,3 +158,17 @@ This section will track the performance of the core technologies on standard geo
 | Clip raster to Milan | `Python (rioxarray)`| Hot Cache Avg. | `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~7.91s <br> • **Runs:** 99 | *Performance is nearly identical to the cold start, definitively proving the operation is **CPU-bound**.* |
 
 *(Note: `GHS_POP_ITALY_100m.tif` is a TIF file generated using the GDAL merging tool via CLI, the dataset downloaded from Copernicus are the for 4 that contains every part of Italy.)*
+
+<br>
+
+### Use Case 5: Vector-Raster Analysis
+**Goal:** To evaluate the performance of different technologies for calculating raster statistics based on vector zones.
+
+| Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Calculate Population per Municipality (Piedmont) | `PostGIS` | Cold Start | `comuni_istat_clean` and `ghs_population` tables | • **Execution Time:** ~2.50s <br> • **GPKG Loading Time:** ~17.87s| *Calculated total population of **4,222,758** for **1180** municipalities. Result is numerically identical to the Python stack, even though it's needed an additional script to convert the data in a GPKG file, which needs more time to download the data again in the database.* |
+| Calculate Population per Municipality (Piedmont) | `PostGIS` | Hot Cache Avg. | `comuni_istat_clean` and `ghs_population` tables | • **Execution Time:** ~2.43s <br> • **Runs:** 99 | *The operation is **CPU-bound**. PostGIS is **~5.5x faster** than the Python stack for this task.* |
+| Calculate Population per Municipality (Piedmont) | `Python (rasterstats)` | Cold Start | `Com01012025_WGS84.shp` and `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~13.97s | *Calculated total population of **4,222,758** for **1180** municipalities. Result is numerically identical to PostGIS.* |
+| Calculate Population per Municipality (Piedmont) | `Python (rasterstats)` | Hot Cache Avg. | `Com01012025_WGS84.shp` and `GHS_POP_ITALY_100m.tif` | • **Execution Time:** ~13.45s <br> • **Runs:** 99 | *The operation is also **CPU-bound**. The high-level libraries introduce a significant performance overhead compared to the database.* |
+
+*(Note: DuckDB still does not support native raster operations.)*
