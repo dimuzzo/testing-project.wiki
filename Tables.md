@@ -93,11 +93,28 @@ This document tracks the performance and characteristics of different geospatial
 ### Use Case 4: Complex Spatial Join
 **Goal:** To test performance on computationally intensive join operations on large datasets.
 
-| Operation Performed | Technology | Test Dataset | Key Metrics | Notes / Qualitative Observations |
-| :--- | :--- | :--- | :--- | :--- |
-| (Selected Operations) | `DuckDB Spatial` | `pinerolo/milan/rome` datasets | • Query Time (s) | Test TODO |
-| (Selected Operations) | `PostGIS` | `pinerolo/milan/rome` datasets | • Query Time (s) | Test TODO |
-| (Selected Operations) | `GeoPandas` | `pinerolo/milan/rome` datasets | • Execution Time (s) | Test TODO |
+| Operation Performed | Technology | Run Type | Test Dataset | Key Metrics | Notes / Qualitative Observations |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **4.1.** Restaurants per Neighborhood (Pinerolo) | `DuckDB Spatial` | Cold Start | `pinerolo_neighborhoods.geoparquet` and `pinerolo_restaurants.geoparquet` | • **Execution Time:** ~0.008s <br> • **Output:** 0.13 MB | *Found **13** valid polygon neighborhoods. The join is extremely fast on small data.* |
+| **4.1.** Restaurants per Neighborhood (Pinerolo) | `DuckDB Spatial` | Hot Cache Avg. | `pinerolo_neighborhoods.geoparquet` and `pinerolo_restaurants.geoparquet` | • **Execution Time:** ~0.005s <br> • **Runs:** 99 | *Minimal speedup, suggesting the operation is **CPU-bound** even on small data.* |
+| **4.2.** Tree Count and Length Sum of Residential Roads Near Hospitals (Pinerolo) | `DuckDB Spatial` | Cold Start | `pinerolo_hospitals.geoparquet`, `pinerolo_residential_streets.geoparquet` and `pinerolo_trees.geoparquet` | • **Execution Time:** ~0.060s | *Result: **0 trees** and **~6.9k meters** of streets.* |
+| **4.2.** Tree Count and Length Sum of Residential Roads Near Hospitals (Pinerolo) | `DuckDB Spatial` | Hot Cache Avg. | `pinerolo_hospitals.geoparquet`, `pinerolo_residential_streets.geoparquet` and `pinerolo_trees.geoparquet` | • **Execution Time:** ~0.058s <br> • **Runs:** 99 | *A plausible null result for a small town, confirmed to be **CPU-bound**.* |
+| **4.3.** Area Not Covered by Parks (Pinerolo) | `DuckDB Spatial` | Cold Start | `pinerolo_neighborhoods.geoparquet` and `pinerolo_parks.geoparquet` | • **Execution Time:** ~0.025s | ***Result ~479 km²**. The numerical result is physically impossible.* |
+| **4.3.** Area Not Covered by Parks (Pinerolo) | `DuckDB Spatial` | Hot Cache Avg. | `pinerolo_neighborhoods.geoparquet` and `pinerolo_parks.geoparquet` | • **Execution Time:** ~0.024s <br> • **Runs:** 99 | *Confirms a data/calculation issue, as the area is larger than the municipality. The performance is **CPU-bound**.* |
+| **4.1.** Restaurants per Neighborhood (Milan) | `DuckDB Spatial` | Cold Start | `milan_neighborhoods.geoparquet` and `milan_restaurants.geoparquet` | • **Execution Time:** ~0.353s <br> • **Output:** 0.29 MB | *Found **34** valid polygon neighborhoods. Performance scales well.* |
+| **4.1.** Restaurants per Neighborhood (Milan) | `DuckDB Spatial` | Hot Cache Avg. | `milan_neighborhoods.geoparquet` and `milan_restaurants.geoparquet` | • **Execution Time:** ~0.341s <br> • **Runs:** 99 | *The operation remains strongly **CPU-bound** on the medium dataset.* |
+| **4.2.** Tree Count and Length Sum of Residential Roads Near Hospitals (Milan) | `DuckDB Spatial` | Cold Start | `milan_hospitals.geoparquet`, `milan_residential_streets.geoparquet` and `milan_trees.geoparquet` | • **Execution Time:** ~3.96s | *Result: **79 trees** and **~26.5k meters** of streets.* |
+| **4.2.** Tree Count and Length Sum of Residential Roads Near Hospitals (Milan) | `DuckDB Spatial` | Hot Cache Avg. | `milan_hospitals.geoparquet`, `milan_residential_streets.geoparquet` and `milan_trees.geoparquet` | • **Execution Time:** ~4.01s <br> • **Runs:** 99 | *Hot cache is slightly slower (due to system jitter), confirming the heavy computational cost makes the operation **CPU-bound**.* |
+| **4.3.** Area Not Covered by Parks (Milan) | `DuckDB Spatial` | Cold Start | `milan_neighborhoods.geoparquet` and `milan_parks.geoparquet` | • **Execution Time:** ~6.60s | ***Result ~889 km²**. The numerical result remains physically impossible.* |
+| **4.3.** Area Not Covered by Parks (Milan) | `DuckDB Spatial` | Hot Cache Avg. | `milan_neighborhoods.geoparquet` and `milan_parks.geoparquet` | • **Execution Time:** ~6.54s <br> • **Runs:** 99 | *Confirms the data/calculation issue persists on the Milan dataset. The task is **CPU-bound**.* |
+| **4.1.** Restaurants per Neighborhood (Rome) | `DuckDB Spatial` | Cold Start | `rome_neighborhoods.geoparquet` and `rome_restaurants.geoparquet` | • **Execution Time:** ~4.64s <br> • **Output:** 2.24 MB | *Found **52** valid polygon neighborhoods. Performance continues to scale predictably.* |
+| **4.1.** Restaurants per Neighborhood (Rome) | `DuckDB Spatial` | Hot Cache Avg. | `rome_neighborhoods.geoparquet` and `rome_restaurants.geoparquet` | • **Execution Time:** ~4.72s <br> • **Runs:** 99 | *The operation is definitively **CPU-bound** on the largest dataset.* |
+| **4.2.** Tree Count and Length Sum of Residential Roads Near Hospitals (Rome) | `DuckDB Spatial` | Cold Start | `rome_hospitals.geoparquet`, `rome_residential_streets.geoparquet` and `rome_trees.geoparquet` | • **Execution Time:** ~18.66s | *Result: **268 trees** and **~111k meters** of streets.* |
+| **4.2.** Tree Count and Length Sum of Residential Roads Near Hospitals (Rome) | `DuckDB Spatial` | Hot Cache Avg. | `rome_hospitals.geoparquet`, `rome_residential_streets.geoparquet` and `rome_trees.geoparquet` | • **Execution Time:** ~18.60s <br> • **Runs:** 99 | *The heaviest join operation, confirmed to be entirely **CPU-bound**.* |
+| **4.3.** Area Not Covered by Parks (Rome) | `DuckDB Spatial` | Cold Start | `rome_neighborhoods.geoparquet` and `rome_parks.geoparquet` | • **Execution Time:** ~13.20s | ***Result ~838,846 km²**. The numerical result is astronomically incorrect.* |
+| **4.3.** Area Not Covered by Parks (Rome) | `DuckDB Spatial` | Hot Cache Avg. | `rome_neighborhoods.geoparquet` and `rome_parks.geoparquet` | • **Execution Time:** ~12.87s <br> • **Runs:** 99 | *This serves as a benchmark for a computationally extreme task on complex, real-world data, even if the numeric result is invalid.* |
+| *(Selected Operations)* | `PostGIS` | *Test to be done* | `pinerolo/milan/rome` datasets | • Query Time (s) | *Test to be done* |
+| *(Selected Operations)* | `GeoPandas` | *Test to be done* | `pinerolo/milan/rome` datasets | • Execution Time (s) | *Test to be done* |
 
 <br>
 
